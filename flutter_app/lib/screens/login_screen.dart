@@ -32,10 +32,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isLoading = true);
 
+    print('DEBUG: Attempting login with email: ${_emailController.text}');
     final result = await ApiService.login(
       email: _emailController.text,
       password: _passwordController.text,
     );
+    print('DEBUG: Login result: $result');
 
     setState(() => _isLoading = false);
 
@@ -112,8 +114,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         filled: true,
                         fillColor: Colors.white,
                         hintText: 'Email',
-                        hintStyle: const TextStyle(color: AppTheme.textSecondary),
-                        prefixIcon: const Icon(Icons.email, color: AppTheme.primaryColor),
+                        hintStyle:
+                            const TextStyle(color: AppTheme.textSecondary),
+                        prefixIcon: const Icon(Icons.email,
+                            color: AppTheme.primaryColor),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
@@ -130,12 +134,17 @@ class _LoginScreenState extends State<LoginScreen> {
                         filled: true,
                         fillColor: Colors.white,
                         hintText: 'Password',
-                        hintStyle: const TextStyle(color: AppTheme.textSecondary),
-                        prefixIcon: const Icon(Icons.lock, color: AppTheme.primaryColor),
+                        hintStyle:
+                            const TextStyle(color: AppTheme.textSecondary),
+                        prefixIcon: const Icon(Icons.lock,
+                            color: AppTheme.primaryColor),
                         suffixIcon: GestureDetector(
-                          onTap: () => setState(() => _showPassword = !_showPassword),
+                          onTap: () =>
+                              setState(() => _showPassword = !_showPassword),
                           child: Icon(
-                            _showPassword ? Icons.visibility : Icons.visibility_off,
+                            _showPassword
+                                ? Icons.visibility
+                                : Icons.visibility_off,
                             color: AppTheme.primaryColor,
                           ),
                         ),
@@ -163,7 +172,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 width: 24,
                                 height: 24,
                                 child: CircularProgressIndicator(
-                                  valueColor: AlwaysStoppedAnimation(Colors.white),
+                                  valueColor:
+                                      AlwaysStoppedAnimation(Colors.white),
                                 ),
                               )
                             : const Text(
@@ -174,6 +184,34 @@ class _LoginScreenState extends State<LoginScreen> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Sign Up Button
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: OutlinedButton(
+                        onPressed: _isLoading
+                            ? null
+                            : () {
+                                Navigator.of(context).pushNamed('/signup');
+                              },
+                        style: OutlinedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          side: const BorderSide(
+                              color: AppTheme.accentColor, width: 2),
+                        ),
+                        child: const Text(
+                          'SIGN UP',
+                          style: TextStyle(
+                            color: AppTheme.accentColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ],

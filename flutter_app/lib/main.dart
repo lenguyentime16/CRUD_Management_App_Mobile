@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:crud_mobile/screens/splash_screen.dart';
 import 'package:crud_mobile/screens/login_screen.dart';
+import 'package:crud_mobile/screens/signup_screen.dart';
 import 'package:crud_mobile/screens/home_screen.dart';
 import 'package:crud_mobile/screens/add_edit_user_screen.dart';
 import 'package:crud_mobile/screens/user_detail_screen.dart';
@@ -27,6 +28,7 @@ class MyApp extends StatelessWidget {
       home: const SplashScreen(),
       routes: {
         '/login': (context) => const LoginScreen(),
+        '/signup': (context) => const SignUpScreen(),
         '/home': (context) => const HomeScreen(),
         '/add-edit-user': (context) {
           final args = ModalRoute.of(context)?.settings.arguments as String?;

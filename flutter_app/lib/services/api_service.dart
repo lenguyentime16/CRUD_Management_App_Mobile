@@ -13,11 +13,14 @@ class ApiService {
     required String password,
   }) async {
     try {
+      print('DEBUG: API baseUrl: $baseUrl');
+      print('DEBUG: Login URL: $baseUrl/auth/login');
       final response = await http.post(
         Uri.parse('$baseUrl/auth/login'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email, 'password': password}),
       );
+      print('DEBUG: Response status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         return {'success': true, 'data': jsonDecode(response.body)};
@@ -26,6 +29,7 @@ class ApiService {
         return {'success': false, 'error': error['error'] ?? 'Login failed'};
       }
     } catch (e) {
+      print('DEBUG: Catch error: $e');
       return {'success': false, 'error': 'Connection error: $e'};
     }
   }

@@ -121,4 +121,51 @@ router.post('/auth/login', async (req, res) => {
     }
 });
 
+// Change password (User Settings)
+router.post('/users/:id/change-password', async (req, res) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({ error: 'currentPassword and newPassword are required' });
+        }
+
+        const user = await User.findById(req.params.id);
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        // Verify current password
+        const isMatch = await bcrypt.compare(currentPassword, user.password);
+        if (!isMatch) return res.status(401).json({ error: 'Current password is incorrect' });
+
+        // Hash new password
+        user.password = await bcrypt.hash(newPassword, 10);
+        await user.save();
+
+        res.json({ ok: true, message: 'Password changed successfully' });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Update user profile (User Settings)
+router.put('/users/:id/profile', upload.single('image'), async (req, res) => {
+    try {
+        const { username, email } = req.body;
+        const updates = {};
+
+        if (username) updates.username = username;
+        if (email) updates.email = email;
+        if (req.file) updates.image = `/uploads/${req.file.filename}`;
+
+        const user = await User.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true });
+        if (!user) return res.status(404).json({ error: 'Not found' });
+        res.json(user);
+    } catch (err) {
+        console.error(err);
+        if (err.code === 11000) return res.status(409).json({ error: 'Email already in use' });
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
 module.exports = router;

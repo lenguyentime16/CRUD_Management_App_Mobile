@@ -25,27 +25,53 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
   bool _isLoading = false;
   Uint8List? _webImageBytes;
   String? _webImageName;
+  String? _existingImageUrl; // Lưu URL ảnh cũ khi chỉnh sửa
 
   @override
   void initState() {
     super.initState();
+    print('DEBUG: AddEditProductScreen init - productId: ${widget.productId}');
     if (widget.productId != null) {
-      _loadProductData();
+      print('DEBUG: Loading product data for ID: ${widget.productId}');
+      // Delay gọi _loadProductData cho đến khi build frame xong
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadProductData();
+      });
+    } else {
+      print('DEBUG: No productId - creating new product');
     }
   }
 
   Future<void> _loadProductData() async {
+    print('DEBUG: _loadProductData called');
     LoadingDialog.show(context, 'Loading...');
     final result = await ApiService.getProductById(widget.productId!);
+    print('DEBUG: API result: $result');
     if (mounted) {
       LoadingDialog.hide(context);
       if (result['success']) {
         final product = result['data'];
-        _nameController.text = product['name'] ?? '';
-        _brandController.text = product['brand'] ?? '';
-        _priceController.text = product['price']?.toString() ?? '';
-        _descriptionController.text = product['description'] ?? '';
+        print('DEBUG: Product data: $product');
+        setState(() {
+          _nameController.text = product['name'] ?? '';
+          _brandController.text = product['brand'] ?? '';
+          _priceController.text = product['price']?.toString() ?? '';
+          _descriptionController.text = product['description'] ?? '';
+          // Lưu URL ảnh cũ - chuyển đổi từ đường dẫn relative sang full URL
+          if (product['image'] != null &&
+              product['image'].toString().isNotEmpty) {
+            String imagePath = product['image'].toString();
+            // Nếu là đường dẫn relative, thêm base URL
+            if (!imagePath.startsWith('http')) {
+              imagePath =
+                  'http://192.168.1.27:3000${imagePath.startsWith('/') ? '' : '/'}$imagePath';
+            }
+            _existingImageUrl = imagePath;
+            print('DEBUG: Full image URL set: $_existingImageUrl');
+          }
+        });
       } else {
+        print('DEBUG: API error: ${result['error']}');
         SnackBarHelper.showError(context, result['error']);
       }
     }
@@ -179,18 +205,41 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
                                 fit: BoxFit.cover,
                               ),
                       )
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.camera_alt,
-                              color: Colors.grey[600], size: 40),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Add Photo',
-                            style: TextStyle(color: Colors.grey[600]),
+                    : (_existingImageUrl != null &&
+                            _existingImageUrl!.isNotEmpty)
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.network(
+                              _existingImageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.image_not_supported,
+                                        color: Colors.grey[600], size: 40),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'Image Error',
+                                      style: TextStyle(color: Colors.grey[600]),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.camera_alt,
+                                  color: Colors.grey[600], size: 40),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Add Photo',
+                                style: TextStyle(color: Colors.grey[600]),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
               ),
             ),
             const SizedBox(height: 24),

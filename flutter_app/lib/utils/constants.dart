@@ -1,11 +1,11 @@
 /// Application constants
 class AppConstants {
   /// Backend API base URL
-  /// Using 127.0.0.1 instead of localhost for better web compatibility
-  static const String apiBaseUrl = 'http://127.0.0.1:3000/api';
+  /// Using device IP for Android connection (192.168.1.27)
+  static const String apiBaseUrl = 'http://192.168.1.27:3000/api';
 
   /// Backend server base URL (for file serving)
-  static const String serverBaseUrl = 'http://127.0.0.1:3000';
+  static const String serverBaseUrl = 'http://192.168.1.27:3000';
 
   /// Build image URL for product/user images
   static String buildImageUrl(String? imagePath) {
